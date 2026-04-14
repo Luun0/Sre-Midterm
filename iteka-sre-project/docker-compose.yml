@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Фронтенд: раздает твой index.html на порту 8080
+  frontend:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    ports:
+      - "8080:80"
+    networks:
+      - iteka-network
+
+  # Основной бэкенд: метрики, логика и поиск
+  search-service:
+    build: ./search-service
+    image: iteka-search:latest  
+    ports:
+      - "3000:3000"
+    networks:
+      - iteka-network
+      
+    #healthcheck:
+    #  test: ["CMD", "curl", "-f", "http://localhost:3000/metrics"]
+    #  interval: 10s
+    #  timeout: 5s
+    #  retries: 3
+
+  # Стек мониторинга
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus:/etc/prometheus
+    ports:
+      - "9999:9090"
+    networks:
+      - iteka-network
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    networks:
+      - iteka-network
+
+networks:
+  iteka-network:
+    driver: overlay

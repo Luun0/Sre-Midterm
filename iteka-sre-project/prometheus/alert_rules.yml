@@ -1,0 +1,22 @@
+groups:
+  - name: iteka_alerts
+    rules:
+      # CRITICAL: Высокий уровень ошибок
+      - alert: HighErrorRate_Critical
+        expr: (sum(rate(iteka_search_requests_total{status="500"}[1m])) / sum(rate(iteka_search_requests_total[1m]))) * 100 > 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: High Error Rate in Iteka Search"
+          description: "Current error rate is {{ $value }}%."
+
+      # WARNING: Медленные ответы (Latency)
+      - alert: SlowResponses_Warning
+        expr: avg_over_time(iteka_search_requests_total[1m]) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WARNING: High Latency Detected"
+          description: "Average response time is above 500ms."
